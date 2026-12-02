@@ -64,14 +64,14 @@
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
   // ---------- BGM ----------
-  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio で「キエフの大門」の主題を合成。
+  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio で「キエフの大門」終結部風のジングルを1回鳴らす。
   const bgmFile = document.getElementById("bgmFile");
   let fileOk = false;
   bgmFile.addEventListener("canplaythrough", () => { fileOk = true; }, { once: true });
   bgmFile.addEventListener("error", () => { fileOk = false; }, { once: true });
   bgmFile.volume = 0.5;
 
-  let ctx, master, timer, playing = false;
+  let ctx, master, playing = false;
 
   const bgm = {
     play() {
@@ -170,45 +170,78 @@
     });
   }
 
-  // 和音（中音域）と低音
-  const CH = {
-    Eb: [[55, 58, 63], 39], Ab: [[56, 60, 63], 44], Bb: [[53, 58, 62], 34],
-    Fm: [[53, 56, 60], 41], Cm: [[55, 60, 63], 36],
-  };
-  // [旋律, 和音, 長さ(2分音符の数)]
-  const SCORE = [
-    [70, "Eb", 1], [72, "Ab", 1], [77, "Bb", 1], [74, "Bb", 1],
-    [75, "Ab", 1], [72, "Fm", 1], [74, "Bb", 1], [70, "Eb", 1],
-    [75, "Eb", 1], [77, "Bb", 1], [82, "Eb", 1], [79, "Cm", 1],
-    [80, "Ab", 1], [77, "Bb", 1], [79, "Cm", 1], [75, "Eb", 2],
-  ];
-  const HALF = 0.95; // 2分音符の長さ（秒）
-  let nextTime = 0, idx = 0;
+  // ティンパニ
+  function timp(freq, t, vol = 0.6, dur = 1.2) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq * 1.5, t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.05);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master); g.connect(getReverb());
+    o.start(t); o.stop(t + dur);
+  }
+  function roll(freq, t, len, from = 0.1, to = 0.5) {
+    const n = Math.floor(len / 0.06);
+    for (let i = 0; i < n; i++) timp(freq, t + i * 0.06, from + (to - from) * (i / n), 0.3);
+  }
+  // シンバル
+  function cymbal(t, vol = 0.35, dur = 3.5) {
+    const len = ctx.sampleRate * dur, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = "highpass"; f.frequency.value = 5000;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.buffer = buf; s.connect(f).connect(g); g.connect(master); g.connect(getReverb());
+    s.start(t);
+  }
+  // オーケストラ全体の和音（低音から高音まで重ねる）
+  function tutti(notes, bassNote, t, dur, vol = 1) {
+    notes.forEach((n) => { brass(N(n), t, dur, 0.06 * vol); brass(N(n + 12), t, dur, 0.04 * vol); });
+    brass(N(bassNote), t, dur, 0.13 * vol);
+    brass(N(bassNote - 12), t, dur, 0.08 * vol);
+  }
 
-  function schedule() {
-    while (nextTime < ctx.currentTime + 0.4) {
-      const [mel, ch, len] = SCORE[idx % SCORE.length];
-      const [chord, root] = CH[ch];
-      const t = nextTime, dur = HALF * len - 0.04;
-      brass(N(mel), t, dur, 0.16);
-      brass(N(mel - 12), t, dur, 0.08);
-      chord.forEach((n) => brass(N(n), t, dur, 0.07));
-      brass(N(root), t, dur, 0.12);
-      brass(N(root + 12), t, dur, 0.06);
-      if (idx % 8 === 0) bell(N(mel), t);
-      nextTime += HALF * len;
-      idx++;
-    }
+  // ---- 「キエフの大門」終結部の大げさな締め（1回だけ鳴らすジングル）----
+  function playJingle() {
+    let t = ctx.currentTime + 0.05;
+    // 低音のティンパニ・ロールで盛り上げる
+    roll(N(34), t, 1.0, 0.08, 0.55);
+    t += 1.0;
+    // [和音の構成音, 低音, 長さ(秒), シンバル]
+    const seq = [
+      [[63, 67, 70, 75, 82], 39, 0.9, true],   // E♭
+      [[63, 68, 72, 75, 84], 44, 0.9, false],  // A♭
+      [[63, 67, 70, 75, 82], 34, 1.1, true],   // E♭/B♭
+      [[62, 65, 68, 74, 86], 34, 1.4, false],  // B♭7
+    ];
+    seq.forEach(([notes, bassNote, dur, crash]) => {
+      tutti(notes, bassNote, t, dur - 0.05);
+      timp(N(bassNote % 12 + 36), t, 0.7);
+      if (crash) cymbal(t, 0.2, 1.5);
+      t += dur;
+    });
+    roll(N(34), t - 1.2, 1.15, 0.2, 0.6); // B♭7 の間にロールで溜める
+    // 最後の E♭ を長くのばして、シンバル・鐘・ティンパニで締め
+    tutti([63, 67, 70, 75, 79, 87], 39, t, 3.6, 1.2);
+    cymbal(t, 0.4, 4);
+    bell(N(75), t, 0.3);
+    bell(N(63), t + 0.02, 0.25);
+    timp(N(39), t, 0.9, 2);
+    roll(N(39), t + 0.4, 2.6, 0.35, 0.05);
   }
   function startSynth() {
     ensureCtx();
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(0.22, ctx.currentTime);
-    nextTime = ctx.currentTime + 0.05; idx = 0;
-    timer = setInterval(schedule, 100);
+    // 再生ごとに出力系統を作り直し、前回の残り音と重ならないようにする
+    master = ctx.createGain();
+    master.gain.value = 0.22;
+    master.connect(ctx.destination);
+    reverb = null;
+    playJingle();
   }
   function stopSynth() {
-    clearInterval(timer);
     if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
   }
 
