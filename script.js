@@ -53,26 +53,21 @@
   }
 
   // ---------- 珍百景風ズームアウト ----------
-  // ジングルの「ジャーン」に合わせて、段階的にカクッと引いていく
+  // ジングルの最後の「ジャーーン」に向けて、ゆっくりなめらかに全体へ引いていく
   let zoomTimers = [];
   function startZoomOut(img, zoom) {
-    zoomTimers.forEach(clearTimeout);
-    zoomTimers = [];
-    img.classList.remove("snap");
+    stopZoomOut();
+    img.style.transition = "none";
     img.style.transform = `scale(${zoom})`;
     void img.offsetWidth;
-    img.classList.add("snap");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; return; }
-    const steps = JINGLE_HITS.length;
-    JINGLE_HITS.forEach((sec, k) => {
-      const s = Math.pow(zoom, 1 - (k + 1) / steps); // 最後は等倍
-      zoomTimers.push(setTimeout(() => {
-        img.style.transform = `scale(${s})`;
-        const box = img.parentElement;
-        box.classList.remove("hit"); void box.offsetWidth; box.classList.add("hit");
-      }, sec * 1000));
-    });
+    const end = JINGLE_HITS[JINGLE_HITS.length - 1]; // 最後の和音の時刻
+    const begin = 0.3; // 開いてから少し間を置いて動き出す
+    zoomTimers.push(setTimeout(() => {
+      img.style.transition = `transform ${end - begin}s cubic-bezier(.45, 0, .25, 1)`;
+      img.style.transform = "scale(1)";
+    }, begin * 1000));
   }
   function stopZoomOut() { zoomTimers.forEach(clearTimeout); zoomTimers = []; }
 

@@ -80,9 +80,6 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 .modal-title { margin: 2px 0 14px; font-size: 1.3rem; font-weight: 900; }
 .modal-img { border: 2px solid var(--line); overflow: hidden; }
 .modal-img img { width: 100%; display: block; }
-.modal-img img.snap { transition: transform .09s cubic-bezier(.2, .9, .3, 1.15); }
-.modal-img.hit { animation: hit .25s ease-out; }
-@keyframes hit { 30% { transform: scale(1.015); } }
 .modal-q { font-weight: 700; margin: 16px 0 12px; }
 
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
