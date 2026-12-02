@@ -4,29 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>モルディブなノニ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="wave w1"></div>
-    <div class="wave w2"></div>
-  </div>
-
   <header class="hero">
-    <p class="kicker">MALDIVES × NONI</p>
-    <h1>モルディブな<span>ノニ</span></h1>
-    <p class="lead">ズームされた謎を選んで、本当の姿をのぞいてみよう。<br>クリックするとモルディブの風が吹きます 🌴</p>
-    <button id="bgmToggle" class="bgm-btn" type="button" aria-pressed="false">♪ BGM OFF</button>
+    <div>
+      <h1>モルディブなノニ</h1>
+      <p class="lead">画像をクリックすると謎が出ます。</p>
+    </div>
+    <button id="bgmToggle" class="bgm-btn" type="button" aria-pressed="false">BGM: OFF</button>
   </header>
 
   <main>
     <ul id="grid" class="grid"></ul>
   </main>
 
-  <footer class="foot">© モルディブなノニ</footer>
+  <footer class="foot">モルディブなノニ</footer>
 
   <dialog id="modal" class="modal">
     <button class="close" type="button" aria-label="閉じる">×</button>

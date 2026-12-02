@@ -11,7 +11,7 @@
       <button class="tile${solved.has(i) ? " solved" : ""}" type="button" aria-label="謎 ${i + 1} を開く">
         <img src="${p.image}" alt="" loading="lazy" draggable="false">
         <span class="badge">No.${i + 1}</span>
-        <span class="lens" aria-hidden="true">🔍</span>
+        
       </button>`;
     const img = li.querySelector("img");
     img.style.setProperty("--zoom", p.zoom ?? 3);
@@ -76,14 +76,14 @@
       if (fileOk) bgmFile.play().catch(() => {});
       else startSynth();
       toggle.setAttribute("aria-pressed", "true");
-      toggle.textContent = "♪ BGM ON";
+      toggle.textContent = "BGM: ON";
     },
     stop() {
       playing = false;
       bgmFile.pause();
       stopSynth();
       toggle.setAttribute("aria-pressed", "false");
-      toggle.textContent = "♪ BGM OFF";
+      toggle.textContent = "BGM: OFF";
     },
   };
   toggle.addEventListener("click", () => (playing ? bgm.stop() : bgm.play()));
