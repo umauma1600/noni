@@ -9,14 +9,17 @@
     const li = document.createElement("li");
     li.innerHTML = `
       <button class="tile${solved.has(i) ? " solved" : ""}" type="button" aria-label="謎 ${i + 1} を開く">
-        <img src="${p.image}" alt="" loading="lazy" draggable="false">
+        <img src="${p.thumb || p.image}" alt="" loading="lazy" draggable="false">
         <span class="badge">No.${i + 1}</span>
-        
       </button>`;
     const img = li.querySelector("img");
-    img.style.setProperty("--zoom", p.zoom ?? 3);
-    img.style.transformOrigin = p.focus ?? "50% 50%";
-    img.style.objectPosition = p.focus ?? "50% 50%";
+    if (p.thumb) {
+      li.querySelector(".tile").classList.add("has-thumb");
+    } else {
+      img.style.setProperty("--zoom", p.zoom ?? 3);
+      img.style.transformOrigin = p.focus ?? "50% 50%";
+      img.style.objectPosition = p.focus ?? "50% 50%";
+    }
     li.querySelector(".tile").addEventListener("click", () => openPuzzle(i));
     grid.appendChild(li);
   });
@@ -31,7 +34,7 @@
     const img = $(".modal-img img");
     img.src = p.image;
     img.alt = p.title ?? "";
-    img.style.setProperty("--zoom", p.zoom ?? 3);
+    img.style.setProperty("--zoom", p.zoom ?? (p.thumb ? 1 : 3));
     img.style.transformOrigin = p.focus ?? "50% 50%";
     img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";
     $(".modal-q").textContent = p.question ?? "";
@@ -39,6 +42,7 @@
     $(".hint-box").textContent = p.hint ?? "";
     $(".hint-btn").hidden = !p.hint;
     $(".ans-box").hidden = true;
+    $(".ans-btn").hidden = !p.answer;
     $(".ans").textContent = p.answer ?? "";
     $(".explain").textContent = p.explain ?? "";
     modal.showModal();

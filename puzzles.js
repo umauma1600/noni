@@ -1,69 +1,26 @@
 // ================================================================
 //  謎データ  ― ここを書き換えるだけで中身を差し替えられます
 // ----------------------------------------------------------------
-//  image    : 謎画像のパス（images/ フォルダに置く）
-//  zoom     : 一覧で表示する拡大率（2〜5くらいがおすすめ）
-//  focus    : 一覧で拡大して見せる位置 "横% 縦%"（例: "30% 70%"）
-//  title    : 謎のタイトル
+//  image    : 謎の全体画像（images/ フォルダに置く）。クリック後に表示
+//  thumb    : 一覧に出す切り抜き画像（あればこちらを優先）
+//  zoom / focus : thumb が無いとき、image をどれだけ・どこを拡大して一覧に出すか
+//                 thumb があるときは、クリック時に全体へ引いていく演出の起点
+//  title    : タイトル（省略可）
 //  question : 問題文（省略可）
-//  hint     : ヒント（省略可）
-//  answer   : 答え
+//  hint     : ヒント（省略可。空ならボタン非表示）
+//  answer   : 答え（省略可。空ならボタン非表示）
 //  explain  : 解説（省略可）
 // ================================================================
 const PUZZLES = [
   {
-    image: "images/q1.svg",
-    zoom: 3.2,
-    focus: "50% 45%",
-    title: "第1問 ノニの島",
-    question: "この画像が表すものは何？",
-    hint: "サンプル：ヒントをここに書きます",
-    answer: "サンプル答え1",
-    explain: "サンプル：解説をここに書きます",
-  },
-  {
-    image: "images/q2.svg",
-    zoom: 4,
-    focus: "50% 70%",
-    title: "第2問 海の中",
-    question: "？に入るカタカナは？",
-    hint: "サンプル：ヒント",
-    answer: "サンプル答え2",
-  },
-  {
-    image: "images/q3.svg",
-    zoom: 3,
-    focus: "30% 40%",
-    title: "第3問 ヤシの木",
-    question: "？に入るものは？",
-    hint: "サンプル：ヒント",
-    answer: "サンプル答え3",
-  },
-  {
-    image: "images/q4.svg",
-    zoom: 3.5,
-    focus: "60% 50%",
-    title: "第4問 ウミガメ",
-    question: "矢印が意味するものは？",
-    answer: "サンプル答え4",
-  },
-  {
-    image: "images/q5.svg",
-    zoom: 4.5,
-    focus: "80% 20%",
-    title: "第5問 サンセット",
-    question: "？に入る数字は？",
-    hint: "サンプル：ヒント",
-    answer: "サンプル答え5",
-  },
-  {
-    image: "images/q6.svg",
-    zoom: 3,
-    focus: "50% 75%",
-    title: "最終問題 モルディブなノニ",
-    question: "ノニの正体とは？",
-    hint: "サンプル：ヒント",
-    answer: "サンプル最終答え",
-    explain: "サンプル：最終解説",
+    image: "images/q1.png",
+    thumb: "images/q1-zoom.png",
+    zoom: 2.1,
+    focus: "11% 69%",
+    title: "",
+    question: "",
+    hint: "",
+    answer: "",
+    explain: "",
   },
 ];
