@@ -80,6 +80,34 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 .modal-title { margin: 2px 0 14px; font-size: 1.3rem; font-weight: 900; }
 .modal-img { border: 2px solid var(--line); overflow: hidden; }
 .modal-img img { width: 100%; display: block; }
+/* ---------- 契約書 ---------- */
+.contract { display: grid; gap: 12px; }
+.contract[hidden] { display: none; }
+.paper {
+  --paper: #efe6cf; --ink: #2a1d12; --rule: #a08a64; --seal: #b3301e;
+  position: relative; background: var(--paper);
+  background-image: radial-gradient(ellipse at 30% 20%, #f6efdc 0, transparent 60%), radial-gradient(ellipse at 80% 90%, #e2d5b5 0, transparent 55%);
+  color: var(--ink); padding: 22px 22px 16px;
+  border: 2px solid var(--line); outline: 1px solid var(--rule); outline-offset: -10px;
+  font-family: "Shippori Mincho", "Yu Mincho", serif;
+}
+.c-title { margin: 6px 0 12px; text-align: center; font-size: 1.7rem; font-weight: 800; letter-spacing: .3em; }
+.c-terms { list-style: none; margin: 0 auto 14px; padding: 0; width: fit-content; font-size: .88rem; line-height: 1.9; }
+.c-label { margin: 0; font-size: .8rem; letter-spacing: .4em; }
+.c-field { border: 1px solid var(--rule); background: #ffffff30; }
+.c-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.c-stroke {
+  fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+  transform-box: fill-box; transform-origin: center;
+}
+.c-stroke.final { stroke: var(--seal); transition: stroke .8s; }
+.c-verdict { margin: 12px 0 0; text-align: center; font-size: 1.15rem; font-weight: 800; animation: rise .6s ease-out; }
+.c-verdict b { font-size: 1.8rem; color: var(--seal); margin: 0 .15em; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.c-foot { margin: 12px 0 0; font-size: .75rem; color: #6b5a40; }
+.c-actions { display: flex; gap: 8px; justify-content: center; }
+.btn:disabled { opacity: .4; cursor: default; }
+
 .modal-q { font-weight: 700; margin: 16px 0 12px; }
 
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }

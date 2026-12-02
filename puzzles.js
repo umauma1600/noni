@@ -10,6 +10,7 @@
 //  hint     : ヒント（省略可。空ならボタン非表示）
 //  answer   : 答え（省略可。空ならボタン非表示）
 //  explain  : 解説（省略可）
+//  type     : "contract" にすると、画像の代わりに契約書の演出（contract.js）を出す
 // ================================================================
 const PUZZLES = [
   {
@@ -17,6 +18,15 @@ const PUZZLES = [
     thumb: "images/q1-zoom.png",
     zoom: 3.2,
     focus: "9% 64%",
+    title: "",
+    question: "",
+    hint: "",
+    answer: "",
+    explain: "",
+  },
+  {
+    type: "contract",
+    thumb: "images/q2-zoom.png",
     title: "",
     question: "",
     hint: "",

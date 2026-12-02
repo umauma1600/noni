@@ -34,11 +34,16 @@
     current = i;
     $(".modal-no").textContent = `No.${i + 1}`;
     $(".modal-title").textContent = p.title ?? "";
+    const isContract = p.type === "contract";
+    $(".modal-img").hidden = isContract;
+    $(".contract").hidden = !isContract;
     const img = $(".modal-img img");
-    img.src = p.image;
-    img.alt = p.title ?? "";
-    img.style.transformOrigin = p.focus ?? "50% 50%";
-    startZoomOut(img, p.zoom ?? (p.thumb ? 1 : 3));
+    if (!isContract) {
+      img.src = p.image;
+      img.alt = p.title ?? "";
+      img.style.transformOrigin = p.focus ?? "50% 50%";
+      startZoomOut(img, p.zoom ?? (p.thumb ? 1 : 3));
+    }
     $(".modal-q").textContent = p.question ?? "";
     $(".hint-box").hidden = true;
     $(".hint-box").textContent = p.hint ?? "";
@@ -49,7 +54,12 @@
     $(".explain").textContent = p.explain ?? "";
     modal.showModal();
     modal.scrollTop = 0;
-    bgm.play();
+    if (isContract) {
+      // 契約書は「ノニ」が完成した瞬間にジングルを鳴らす
+      Contract.mount($(".contract"), () => { bgm.stop(); bgm.play(); });
+    } else {
+      bgm.play();
+    }
   }
 
   // ---------- 珍百景風ズームアウト ----------
@@ -80,7 +90,7 @@
     safeSet("noni-solved", JSON.stringify([...solved]));
     grid.children[current]?.querySelector(".tile").classList.add("solved");
   });
-  modal.addEventListener("close", () => { bgm.stop(); stopZoomOut(); });
+  modal.addEventListener("close", () => { bgm.stop(); stopZoomOut(); Contract.stop(); });
   $(".close").addEventListener("click", () => modal.close());
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
