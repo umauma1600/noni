@@ -2,6 +2,9 @@
   const grid = document.getElementById("grid");
   const modal = document.getElementById("modal");
   const $ = (sel) => modal.querySelector(sel);
+  // ジングルのタイミング（秒）。ズームアウトもこれに合わせて動く
+  const JINGLE_START = 0.05, JINGLE_ROLL = 1.0, JINGLE_DURS = [0.9, 0.9, 1.1, 1.4];
+  const JINGLE_HITS = JINGLE_DURS.reduce((a, d) => [...a, a[a.length - 1] + d], [JINGLE_START + JINGLE_ROLL]);
   const solved = new Set(JSON.parse(safeGet("noni-solved") || "[]"));
 
   // ---------- 一覧（ズーム画像）を並べる ----------
@@ -34,9 +37,8 @@
     const img = $(".modal-img img");
     img.src = p.image;
     img.alt = p.title ?? "";
-    img.style.setProperty("--zoom", p.zoom ?? (p.thumb ? 1 : 3));
     img.style.transformOrigin = p.focus ?? "50% 50%";
-    img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";
+    startZoomOut(img, p.zoom ?? (p.thumb ? 1 : 3));
     $(".modal-q").textContent = p.question ?? "";
     $(".hint-box").hidden = true;
     $(".hint-box").textContent = p.hint ?? "";
@@ -50,6 +52,30 @@
     bgm.play();
   }
 
+  // ---------- 珍百景風ズームアウト ----------
+  // ジングルの「ジャーン」に合わせて、段階的にカクッと引いていく
+  let zoomTimers = [];
+  function startZoomOut(img, zoom) {
+    zoomTimers.forEach(clearTimeout);
+    zoomTimers = [];
+    img.classList.remove("snap");
+    img.style.transform = `scale(${zoom})`;
+    void img.offsetWidth;
+    img.classList.add("snap");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; return; }
+    const steps = JINGLE_HITS.length;
+    JINGLE_HITS.forEach((sec, k) => {
+      const s = Math.pow(zoom, 1 - (k + 1) / steps); // 最後は等倍
+      zoomTimers.push(setTimeout(() => {
+        img.style.transform = `scale(${s})`;
+        const box = img.parentElement;
+        box.classList.remove("hit"); void box.offsetWidth; box.classList.add("hit");
+      }, sec * 1000));
+    });
+  }
+  function stopZoomOut() { zoomTimers.forEach(clearTimeout); zoomTimers = []; }
+
   $(".hint-btn").addEventListener("click", () => { $(".hint-box").hidden = false; });
   $(".ans-btn").addEventListener("click", () => {
     $(".ans-box").hidden = false;
@@ -59,7 +85,7 @@
     safeSet("noni-solved", JSON.stringify([...solved]));
     grid.children[current]?.querySelector(".tile").classList.add("solved");
   });
-  modal.addEventListener("close", () => bgm.stop());
+  modal.addEventListener("close", () => { bgm.stop(); stopZoomOut(); });
   $(".close").addEventListener("click", () => modal.close());
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
@@ -206,16 +232,16 @@
 
   // ---- 「キエフの大門」終結部の大げさな締め（1回だけ鳴らすジングル）----
   function playJingle() {
-    let t = ctx.currentTime + 0.05;
+    let t = ctx.currentTime + JINGLE_START;
     // 低音のティンパニ・ロールで盛り上げる
-    roll(N(34), t, 1.0, 0.08, 0.55);
-    t += 1.0;
+    roll(N(34), t, JINGLE_ROLL, 0.08, 0.55);
+    t += JINGLE_ROLL;
     // [和音の構成音, 低音, 長さ(秒), シンバル]
     const seq = [
-      [[63, 67, 70, 75, 82], 39, 0.9, true],   // E♭
-      [[63, 68, 72, 75, 84], 44, 0.9, false],  // A♭
-      [[63, 67, 70, 75, 82], 34, 1.1, true],   // E♭/B♭
-      [[62, 65, 68, 74, 86], 34, 1.4, false],  // B♭7
+      [[63, 67, 70, 75, 82], 39, JINGLE_DURS[0], true],   // E♭
+      [[63, 68, 72, 75, 84], 44, JINGLE_DURS[1], false],  // A♭
+      [[63, 67, 70, 75, 82], 34, JINGLE_DURS[2], true],   // E♭/B♭
+      [[62, 65, 68, 74, 86], 34, JINGLE_DURS[3], false],  // B♭7
     ];
     seq.forEach(([notes, bassNote, dur, crash]) => {
       tutti(notes, bassNote, t, dur - 0.05);

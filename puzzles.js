@@ -4,7 +4,7 @@
 //  image    : 謎の全体画像（images/ フォルダに置く）。クリック後に表示
 //  thumb    : 一覧に出す切り抜き画像（あればこちらを優先）
 //  zoom / focus : thumb が無いとき、image をどれだけ・どこを拡大して一覧に出すか
-//                 thumb があるときは、クリック時に全体へ引いていく演出の起点
+//                 thumb があるときは、クリック時のズームアウトの開始位置（切り抜きに合わせる）
 //  title    : タイトル（省略可）
 //  question : 問題文（省略可）
 //  hint     : ヒント（省略可。空ならボタン非表示）
@@ -15,8 +15,8 @@ const PUZZLES = [
   {
     image: "images/q1.png",
     thumb: "images/q1-zoom.png",
-    zoom: 2.1,
-    focus: "11% 69%",
+    zoom: 3.2,
+    focus: "9% 64%",
     title: "",
     question: "",
     hint: "",
