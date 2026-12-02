@@ -64,7 +64,7 @@
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
   // ---------- BGM ----------
-  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio でトロピカルなループを合成。
+  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio で「キエフの大門」の主題を合成。
   const bgmFile = document.getElementById("bgmFile");
   let fileOk = false;
   bgmFile.addEventListener("canplaythrough", () => { fileOk = true; }, { once: true });
@@ -97,7 +97,7 @@
     if (ctx.state === "suspended") ctx.resume();
   }
 
-  // スチールパン風の音
+  // 正解時の効果音用
   function pan(freq, t, dur = 0.6, vol = 0.5) {
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
@@ -114,47 +114,90 @@
       o.start(t); o.stop(t + dur + 0.05);
     });
   }
-  function bass(freq, t, dur = 0.3) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "triangle"; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.6, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g).connect(master);
-    o.start(t); o.stop(t + dur + 0.05);
+  // ---- 「展覧会の絵」より「キエフの大門」冒頭主題（ムソルグスキー／パブリックドメイン）----
+  const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  let reverb;
+  function getReverb() {
+    if (reverb) return reverb;
+    const len = ctx.sampleRate * 2.8, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    }
+    reverb = ctx.createConvolver();
+    reverb.buffer = ir;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.35;
+    reverb.connect(wet).connect(master);
+    return reverb;
   }
-  function shaker(t, vol = 0.12) {
-    const len = 0.05, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    f.type = "highpass"; f.frequency.value = 6000; g.gain.value = vol;
-    s.buffer = buf; s.connect(f).connect(g).connect(master); s.start(t);
+  // 金管・オルガン風の和音の音
+  function brass(freq, t, dur, vol) {
+    const g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(500, t);
+    f.frequency.linearRampToValueAtTime(2200, t + 0.12);
+    f.frequency.linearRampToValueAtTime(1400, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.07);
+    g.gain.setValueAtTime(vol * 0.85, t + dur - 0.05);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.2);
+    f.connect(g);
+    g.connect(master);
+    g.connect(getReverb());
+    [-6, 6].forEach((cents) => {
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = freq;
+      o.detune.value = cents;
+      o.connect(f);
+      o.start(t); o.stop(t + dur + 0.25);
+    });
+  }
+  // 鐘の音
+  function bell(freq, t, vol = 0.25) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 3);
+    g.connect(master);
+    g.connect(getReverb());
+    [[1, 1], [2.76, 0.4], [5.4, 0.2], [0.5, 0.5]].forEach(([m, a]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.frequency.value = freq * m;
+      og.gain.value = a;
+      o.connect(og).connect(g);
+      o.start(t); o.stop(t + 3);
+    });
   }
 
-  const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
-  // C - Am - F - G のゆったりしたトロピカル進行
-  const chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
-  const roots = [48, 45, 41, 43];
-  const melody = [
-    [76, 74, 72, null, 72, 74, 76, 79],
-    [76, null, 72, 69, 72, null, 74, 72],
-    [69, 72, 74, null, 72, 69, 67, null],
-    [71, 74, 79, 77, 74, null, 71, null],
+  // 和音（中音域）と低音
+  const CH = {
+    Eb: [[55, 58, 63], 39], Ab: [[56, 60, 63], 44], Bb: [[53, 58, 62], 34],
+    Fm: [[53, 56, 60], 41], Cm: [[55, 60, 63], 36],
+  };
+  // [旋律, 和音, 長さ(2分音符の数)]
+  const SCORE = [
+    [70, "Eb", 1], [72, "Ab", 1], [77, "Bb", 1], [74, "Bb", 1],
+    [75, "Ab", 1], [72, "Fm", 1], [74, "Bb", 1], [70, "Eb", 1],
+    [75, "Eb", 1], [77, "Bb", 1], [82, "Eb", 1], [79, "Cm", 1],
+    [80, "Ab", 1], [77, "Bb", 1], [79, "Cm", 1], [75, "Eb", 2],
   ];
-  const step = 60 / 104 / 2; // 8分音符
+  const HALF = 0.95; // 2分音符の長さ（秒）
   let nextTime = 0, idx = 0;
 
   function schedule() {
-    while (nextTime < ctx.currentTime + 0.3) {
-      const bar = Math.floor(idx / 8) % 4, s = idx % 8;
-      const t = nextTime;
-      if (s === 0 || s === 3 || s === 6) bass(N(roots[bar]), t, s === 0 ? 0.5 : 0.25);
-      if (s === 2 || s === 5) chords[bar].forEach((n) => pan(N(n), t, 0.35, 0.18));
-      const m = melody[bar][s];
-      if (m && Math.floor(idx / 32) % 2 === 1) pan(N(m), t, 0.8, 0.45);
-      else if (m && s % 2 === 0) pan(N(m), t, 0.8, 0.35);
-      shaker(t, s % 2 ? 0.06 : 0.12);
-      nextTime += step; idx++;
+    while (nextTime < ctx.currentTime + 0.4) {
+      const [mel, ch, len] = SCORE[idx % SCORE.length];
+      const [chord, root] = CH[ch];
+      const t = nextTime, dur = HALF * len - 0.04;
+      brass(N(mel), t, dur, 0.16);
+      brass(N(mel - 12), t, dur, 0.08);
+      chord.forEach((n) => brass(N(n), t, dur, 0.07));
+      brass(N(root), t, dur, 0.12);
+      brass(N(root + 12), t, dur, 0.06);
+      if (idx % 8 === 0) bell(N(mel), t);
+      nextTime += HALF * len;
+      idx++;
     }
   }
   function startSynth() {
@@ -162,11 +205,11 @@
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setValueAtTime(0.22, ctx.currentTime);
     nextTime = ctx.currentTime + 0.05; idx = 0;
-    timer = setInterval(schedule, 80);
+    timer = setInterval(schedule, 100);
   }
   function stopSynth() {
     clearInterval(timer);
-    if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.1);
+    if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
   }
 
   // 正解表示のキラキラ音
