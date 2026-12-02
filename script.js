@@ -59,18 +59,18 @@
     safeSet("noni-solved", JSON.stringify([...solved]));
     grid.children[current]?.querySelector(".tile").classList.add("solved");
   });
+  modal.addEventListener("close", () => bgm.stop());
   $(".close").addEventListener("click", () => modal.close());
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
   // ---------- BGM ----------
-  // audio/bgm.mp3 があればそれを再生。無ければ Web Audio でトロピカルなループを合成。
+  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio でトロピカルなループを合成。
   const bgmFile = document.getElementById("bgmFile");
   let fileOk = false;
   bgmFile.addEventListener("canplaythrough", () => { fileOk = true; }, { once: true });
   bgmFile.addEventListener("error", () => { fileOk = false; }, { once: true });
   bgmFile.volume = 0.5;
 
-  const toggle = document.getElementById("bgmToggle");
   let ctx, master, timer, playing = false;
 
   const bgm = {
@@ -79,18 +79,13 @@
       playing = true;
       if (fileOk) bgmFile.play().catch(() => {});
       else startSynth();
-      toggle.setAttribute("aria-pressed", "true");
-      toggle.textContent = "BGM: ON";
     },
     stop() {
       playing = false;
       bgmFile.pause();
       stopSynth();
-      toggle.setAttribute("aria-pressed", "false");
-      toggle.textContent = "BGM: OFF";
     },
   };
-  toggle.addEventListener("click", () => (playing ? bgm.stop() : bgm.play()));
 
   function ensureCtx() {
     if (!ctx) {
