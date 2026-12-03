@@ -4,6 +4,8 @@
   const $ = (sel) => modal.querySelector(sel);
   // audio/bgm.mp3 で最後の大きな和音が鳴る時刻（秒）。ズームアウトはここで全体が見えきる
   const BGM_CLIMAX = 16.2;
+  // 開いてからズームアウトを始めるまで、静止画のまま焦らす時間（秒）
+  const ZOOM_HOLD = 5;
   // ジングルのタイミング（秒）。ズームアウトもこれに合わせて動く
   const JINGLE_START = 0.05, JINGLE_ROLL = 1.0, JINGLE_DURS = [0.9, 0.9, 1.1, 1.4];
   const JINGLE_HITS = JINGLE_DURS.reduce((a, d) => [...a, a[a.length - 1] + d], [JINGLE_START + JINGLE_ROLL]);
@@ -44,7 +46,7 @@
       img.src = p.image;
       img.alt = p.title ?? "";
       img.style.transformOrigin = p.focus ?? "50% 50%";
-      startZoomOut(img, p.zoom ?? (p.thumb ? 1 : 3));
+      startZoomOut(img, p.zoom ?? 3);
     }
     $(".modal-q").textContent = p.question ?? "";
     $(".hint-box").hidden = true;
@@ -76,7 +78,8 @@
     if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; return; }
     // 最後の大きな和音の時刻（mp3 のときはその山場、合成ジングルのときは最後の和音）
     const end = fileOk ? BGM_CLIMAX : JINGLE_HITS[JINGLE_HITS.length - 1];
-    const begin = 0.3; // 開いてから少し間を置いて動き出す
+    // 一覧と同じ拡大状態のまま少し止めて焦らしてから動き出す
+    const begin = fileOk ? ZOOM_HOLD : Math.min(ZOOM_HOLD, end / 2);
     zoomTimers.push(setTimeout(() => {
       img.style.transition = `transform ${end - begin}s cubic-bezier(.45, 0, .25, 1)`;
       img.style.transform = "scale(1)";
