@@ -50,8 +50,9 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
   transform: scale(var(--zoom, 3));
 }
 .tile:hover, .tile:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
-.tile .badge {
-  position: absolute; left: 0; top: 0;
+/* 問題番号はサムネの外（上）に出す */
+.item .badge {
+  justify-self: start;
   background: var(--fg); color: var(--bg); font-weight: 700;
   padding: 2px 8px; font-size: .8rem; font-family: ui-monospace, monospace;
 }
@@ -77,7 +78,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 .used .tile img { transform: none; }
 .used .tile .clipbox { clip-path: none !important; }
 .used .tile .post { display: block; }
-.used .tile .badge { background: var(--muted); }
+.item:not(.used):has(.tile.narrow) .badge { justify-self: center; }
+.used .badge { background: var(--muted); }
 
 /* ---------- モーダル ---------- */
 .modal {
@@ -94,7 +96,17 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 }
 .modal-no { margin: 0; font-family: ui-monospace, monospace; font-size: .85rem; color: var(--muted); }
 .modal-title { margin: 2px 0 14px; font-size: 1.3rem; font-weight: 900; }
-.modal-img { border: 2px solid var(--line); overflow: hidden; }
+/* .modal-img は 16:9 の舞台。.frame が枠で、clip 指定の問題は細い縦長から左右に広がる */
+.modal-img { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; }
+.modal-img .frame {
+  position: absolute; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden;
+  background: #fff;
+}
+.modal-img .frame::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--line); pointer-events: none; }
+.modal-img .clipbox {
+  position: absolute; top: 0; left: 50%; width: 100cqw; height: 100%;
+  transform: translateX(-50%);
+}
 .modal-img img { width: 100%; display: block; }
 .clipbox { display: block; overflow: hidden; background: #fff; }
 .tile .clipbox { position: absolute; inset: 0; }

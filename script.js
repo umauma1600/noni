@@ -22,9 +22,9 @@
       ? `<span class="pre">${Contract.svg("start")}</span><span class="post">${Contract.svg("final")}</span>`
       : `<span class="clipbox"><img src="${p.image}" alt="" loading="lazy" draggable="false"></span>`;
     li.innerHTML = `
+      <span class="badge">No.${i + 1}</span>
       <button class="tile" type="button" aria-label="謎 ${i + 1} を開く">
         ${visual}
-        <span class="badge">No.${i + 1}</span>
       </button>
       <label class="used-check"><input type="checkbox" id="used-${i}"> 使用済み</label>`;
     if (!isContract) {
@@ -91,17 +91,16 @@
   // ---------- 珍百景風ズームアウト ----------
   // ジングルの最後の「ジャーーン」に向けて、ゆっくりなめらかに全体へ引いていく
   let zoomTimers = [];
-  // clip: 左右を何%ずつ隠すか（縦長の窓から始める問題用）
-  function clipInset(clip) { return `inset(0% ${clip}% 0% ${clip}%)`; }
   function startZoomOut(img, zoom, clip = 0) {
     stopZoomOut();
-    const box = img.parentElement; // .clipbox
-    img.style.transition = box.style.transition = "none";
+    const frame = img.parentElement.parentElement; // .frame（謎画面の枠）
+    const setFrame = (c) => { frame.style.left = frame.style.right = `${c}%`; };
+    img.style.transition = frame.style.transition = "none";
     img.style.transform = `scale(${zoom})`;
-    box.style.clipPath = clipInset(clip);
+    setFrame(clip); // 縦長の問題は枠そのものを細くして始める（左右に余白を出さない）
     void img.offsetWidth;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; box.style.clipPath = clipInset(0); return; }
+    if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; setFrame(0); return; }
     // 最後の大きな和音の時刻（mp3 のときはその山場、合成ジングルのときは最後の和音）
     const end = fileOk ? BGM_CLIMAX : JINGLE_HITS[JINGLE_HITS.length - 1];
     // 一覧と同じ拡大状態のまま少し止めて焦らしてから動き出す
@@ -111,8 +110,8 @@
       img.style.transition = `transform ${ease}`;
       img.style.transform = "scale(1)";
       // 縦長の窓も、ズームアウトと一緒に画面いっぱいまで広げる
-      box.style.transition = `clip-path ${ease}`;
-      box.style.clipPath = clipInset(0);
+      frame.style.transition = `left ${ease}, right ${ease}`;
+      setFrame(0);
     }, begin * 1000));
     // 全体が見えきったら自動で使用済みにする
     const idx = current;
