@@ -12,3 +12,6 @@
 python3 -m http.server
 ```
 → http://localhost:8000
+
+## 問題の追加
+基本の流れは [docs/問題の作り方.md](docs/問題の作り方.md) を参照。
