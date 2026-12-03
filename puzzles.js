@@ -5,6 +5,8 @@
 //  zoom / focus : image をどれだけ・どこを拡大するか（例: 3.2, "9% 64%"）
 //                 一覧のサムネイルはこの拡大状態の image そのもので、
 //                 クリック後はこの状態から全体へズームアウトする
+//  clip     : 左右を何%ずつ隠して縦長の窓から始めるか（省略可。例: 37.83）
+//             ズームアウトと一緒に窓も広がり、最後は画面いっぱいになる
 //  title    : タイトル（省略可）
 //  question : 問題文（省略可）
 //  hint     : ヒント（省略可。空ならボタン非表示）
@@ -35,6 +37,17 @@ const PUZZLES = [
     image: "images/q3.png",
     zoom: 2.05,
     focus: "49.08% 30.2%",
+    title: "",
+    question: "",
+    hint: "",
+    answer: "",
+    explain: "",
+  },
+  {
+    image: "images/q4.png",
+    zoom: 2.957,
+    focus: "89.25% 50%",
+    clip: 37.83,
     title: "",
     question: "",
     hint: "",

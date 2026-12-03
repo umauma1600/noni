@@ -65,6 +65,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 .used .tile img, .used .tile .post { filter: grayscale(.85); opacity: .5; }
 .used .tile .pre { display: none; }
 .used .tile img { transform: none; }
+.used .tile .clipbox { clip-path: none !important; }
 .used .tile .post { display: block; }
 .used .tile .badge { background: var(--muted); }
 
@@ -85,6 +86,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 .modal-title { margin: 2px 0 14px; font-size: 1.3rem; font-weight: 900; }
 .modal-img { border: 2px solid var(--line); overflow: hidden; }
 .modal-img img { width: 100%; display: block; }
+.clipbox { display: block; overflow: hidden; background: #fff; }
+.tile .clipbox { position: absolute; inset: 0; }
 /* ---------- 契約書（SVG で描いた動画） ---------- */
 .contract { border: 2px solid var(--line); overflow: hidden; background: #2a2d35; }
 .contract[hidden] { display: none; }

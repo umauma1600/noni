@@ -20,7 +20,7 @@
     // 契約書の謎は、動画のスタート画面と完成画面をそのまま SVG で描く
     const visual = isContract
       ? `<span class="pre">${Contract.svg("start")}</span><span class="post">${Contract.svg("final")}</span>`
-      : `<img src="${p.image}" alt="" loading="lazy" draggable="false">`;
+      : `<span class="clipbox"><img src="${p.image}" alt="" loading="lazy" draggable="false"></span>`;
     li.innerHTML = `
       <button class="tile" type="button" aria-label="謎 ${i + 1} を開く">
         ${visual}
@@ -31,6 +31,7 @@
       const img = li.querySelector("img");
       img.style.setProperty("--zoom", p.zoom ?? 3);
       img.style.transformOrigin = p.focus ?? "50% 50%";
+      if (p.clip) li.querySelector(".clipbox").style.clipPath = clipInset(p.clip);
     }
     li.querySelector(".tile").addEventListener("click", () => openPuzzle(i));
     li.querySelector("input").addEventListener("change", (e) => setUsed(i, e.target.checked));
@@ -63,7 +64,7 @@
       img.src = p.image;
       img.alt = p.title ?? "";
       img.style.transformOrigin = p.focus ?? "50% 50%";
-      startZoomOut(img, p.zoom ?? 3);
+      startZoomOut(img, p.zoom ?? 3, p.clip ?? 0);
     }
     $(".modal-q").textContent = p.question ?? "";
     $(".hint-box").hidden = true;
@@ -85,20 +86,28 @@
   // ---------- 珍百景風ズームアウト ----------
   // ジングルの最後の「ジャーーン」に向けて、ゆっくりなめらかに全体へ引いていく
   let zoomTimers = [];
-  function startZoomOut(img, zoom) {
+  // clip: 左右を何%ずつ隠すか（縦長の窓から始める問題用）
+  function clipInset(clip) { return `inset(0% ${clip}% 0% ${clip}%)`; }
+  function startZoomOut(img, zoom, clip = 0) {
     stopZoomOut();
-    img.style.transition = "none";
+    const box = img.parentElement; // .clipbox
+    img.style.transition = box.style.transition = "none";
     img.style.transform = `scale(${zoom})`;
+    box.style.clipPath = clipInset(clip);
     void img.offsetWidth;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; return; }
+    if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; box.style.clipPath = clipInset(0); return; }
     // 最後の大きな和音の時刻（mp3 のときはその山場、合成ジングルのときは最後の和音）
     const end = fileOk ? BGM_CLIMAX : JINGLE_HITS[JINGLE_HITS.length - 1];
     // 一覧と同じ拡大状態のまま少し止めて焦らしてから動き出す
     const begin = fileOk ? ZOOM_HOLD : Math.min(ZOOM_HOLD, end / 2);
     zoomTimers.push(setTimeout(() => {
-      img.style.transition = `transform ${end - begin}s cubic-bezier(.45, 0, .25, 1)`;
+      const ease = `${end - begin}s cubic-bezier(.45, 0, .25, 1)`;
+      img.style.transition = `transform ${ease}`;
       img.style.transform = "scale(1)";
+      // 縦長の窓も、ズームアウトと一緒に画面いっぱいまで広げる
+      box.style.transition = `clip-path ${ease}`;
+      box.style.clipPath = clipInset(0);
     }, begin * 1000));
     // 全体が見えきったら自動で使用済みにする
     const idx = current;
