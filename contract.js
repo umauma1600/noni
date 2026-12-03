@@ -56,10 +56,13 @@ const Contract = (() => {
 
   // ---- 進行のタイミング（秒）----
   const T = {
-    zoomEnd: 12,    // ここで契約書全体が見えきる
-    cursorIn: 13.4, // カーソル登場
-    click: 16,      // クリック（→ 約4秒後に「ノニ」完成）
+    hold: 2.5,      // 氏名欄のアップで静止する秒数（他の問題より短め）
+    zoomEnd: 7,     // ここで契約書全体が見えきる
+    cursorIn: 7.6,  // カーソル登場
+    click: 11,      // クリック（→ 約8秒かけて「ノニ」完成）
   };
+  const PEEL = { gap: 0.3, dur: 1.4 }; // 線を1本ずつ剥がす間隔と、1本が飛んでいく時間（秒）
+  const MOVE = 2;                      // 残った線が「ノニ」に寄る時間（秒）
 
   const camStart = `translate(${-START.x * ZOOM}px, ${-START.y * ZOOM}px) scale(${ZOOM})`;
   let uid = 0;
@@ -106,9 +109,13 @@ const Contract = (() => {
       <rect x="${BUTTON.x}" y="${BUTTON.y}" width="${BUTTON.w}" height="${BUTTON.h}" fill="#ffffff" stroke="#111" stroke-width="2"/>
       <text x="640" y="${BUTTON.y + 30}" class="c-btn-label">契約する</text>
     </g>
+    <g class="c-ripple" opacity="0">
+      <circle cx="0" cy="0" r="40" fill="none" stroke="#ffd34d" stroke-width="8"/>
+      <circle cx="0" cy="0" r="40" fill="none" stroke="#ffd34d" stroke-width="5"/>
+    </g>
     <g class="c-cursor" style="transform:translate(1400px, 820px)" opacity="0">
       <g class="c-cursor-body">
-        <path d="M0 0 L0 34 L9 26 L15 40 L21 37 L15 24 L27 24 Z" transform="scale(2.6)" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M0 0 L0 34 L9 26 L15 40 L21 37 L15 24 L27 24 Z" transform="scale(3.2)" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>
       </g>
     </g>
   </g>
@@ -123,7 +130,7 @@ const Contract = (() => {
     root?.querySelectorAll("*").forEach((el) => el.getAnimations?.().forEach((a) => a.cancel()));
   }
 
-  // 動画として再生する。opts: { hold: 静止する秒数, onReveal: 完成時に呼ぶ }
+  // 動画として再生する。opts: { onReveal: 完成時に呼ぶ }
   function play(container, opts = {}) {
     stop();
     root = container;
@@ -136,7 +143,7 @@ const Contract = (() => {
     root.innerHTML = svg("live");
     const q = (s) => root.querySelector(s);
     const cam = q(".c-cam"), cursor = q(".c-cursor");
-    const hold = opts.hold ?? 5;
+    const hold = T.hold;
 
     // 1. 静止 → ゆっくり全体へズームアウト
     later(() => {
@@ -147,20 +154,32 @@ const Contract = (() => {
     // 2. 大きなマウスカーソルがボタンへ
     later(() => {
       cursor.setAttribute("opacity", "1");
-      cursor.style.transition = `transform ${T.click - T.cursorIn - 0.5}s cubic-bezier(.3, 0, .2, 1)`;
+      // ボタンの上で少し止まってからクリックする
+      cursor.style.transition = `transform ${T.click - T.cursorIn - 0.9}s cubic-bezier(.3, 0, .2, 1)`;
       cursor.style.transform = `translate(${BUTTON.x + BUTTON.w * 0.62}px, ${BUTTON.y + BUTTON.h * 0.55}px)`;
     }, T.cursorIn);
 
-    // 3. クリック
+    // 3. クリック（カーソルを押し込み、ボタンを沈ませ、黄色い波紋を広げる）
+    const cx = BUTTON.x + BUTTON.w * 0.62, cy = BUTTON.y + BUTTON.h * 0.55;
     later(() => {
       q(".c-cursor-body").animate(
-        [{ transform: "scale(1)" }, { transform: "scale(.82)" }, { transform: "scale(1)" }],
-        { duration: 260, easing: "ease-out" });
-      const btn = q(".c-btn rect"), label = q(".c-btn-label");
-      btn.setAttribute("fill", "#111"); label.setAttribute("fill", "#fff");
-      setTimeout(() => { btn.setAttribute("fill", "#fff"); label.removeAttribute("fill"); }, 220);
+        [{ transform: "scale(1)" }, { transform: "scale(.7)", offset: 0.35 }, { transform: "scale(1.08)", offset: 0.7 }, { transform: "scale(1)" }],
+        { duration: 500, easing: "ease-out" });
+      const btn = q(".c-btn"), rect = q(".c-btn rect"), label = q(".c-btn-label");
+      btn.animate([{ transform: "scale(1)" }, { transform: "scale(.9)", offset: 0.3 }, { transform: "scale(1)" }],
+        { duration: 500, easing: "ease-out" });
+      rect.setAttribute("fill", "#b3301e"); rect.setAttribute("stroke", "#b3301e"); label.style.fill = "#fff";
+      setTimeout(() => { rect.setAttribute("fill", "#fff"); rect.setAttribute("stroke", "#111"); label.style.fill = ""; }, 600);
+      const ripple = q(".c-ripple");
+      ripple.setAttribute("opacity", "1");
+      ripple.querySelectorAll("circle").forEach((c, k) => {
+        c.animate([
+          { transform: `translate(${cx}px, ${cy}px) scale(.2)`, opacity: 1 },
+          { transform: `translate(${cx}px, ${cy}px) scale(${k ? 3.2 : 2.2})`, opacity: 0 },
+        ], { duration: 700, delay: k * 120, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+      });
       // カーソルは少し後に消える
-      cursor.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 700, fill: "forwards" });
+      cursor.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 1000, fill: "forwards" });
     }, T.click);
 
     // 4. 余った線を剥がす
@@ -172,17 +191,17 @@ const Contract = (() => {
           { transform: "translate(0,0) rotate(0)", opacity: 1 },
           { transform: `translate(${dx * 0.3}px, -14px) rotate(${rot * 0.3}deg)`, opacity: 1, offset: 0.3 },
           { transform: `translate(${dx}px, -160px) rotate(${rot}deg)`, opacity: 0 },
-        ], { duration: 700, delay: i * 110, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+        ], { duration: PEEL.dur * 1000, delay: i * PEEL.gap * 1000, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
       });
-    }, T.click + 0.3);
+    }, T.click + 0.6);
 
     // 5. 残った線を寄せて「ノニ」に
-    const moveAt = T.click + 0.3 + gone.length * 0.11 + 0.8;
+    const moveAt = T.click + 0.6 + (gone.length - 1) * PEEL.gap + PEEL.dur + 0.3;
     later(() => {
       const groups = root.querySelectorAll(".c-char");
       Object.entries(FINAL).forEach(([i, [x, y, s]]) => {
         const g = groups[i];
-        g.style.transition = "transform 1.2s cubic-bezier(.45,0,.25,1)";
+        g.style.transition = `transform ${MOVE}s cubic-bezier(.45,0,.25,1)`;
         g.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
         g.querySelectorAll(".keep").forEach((p) => p.classList.add("final"));
       });
@@ -193,7 +212,7 @@ const Contract = (() => {
       q(".c-verdict").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
         { duration: 600, easing: "ease-out", fill: "forwards" });
       opts.onReveal?.();
-    }, moveAt + 1.3);
+    }, moveAt + MOVE + 0.1);
   }
 
   return { svg, play, stop };

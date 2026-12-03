@@ -102,6 +102,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 }
 .c-stroke.final { stroke: #b3301e; transition: stroke .8s; }
 .c-cursor-body { transform-box: fill-box; transform-origin: 0 0; }
+.c-btn { transform-box: fill-box; transform-origin: center; }
 .tile .pre, .tile .post { position: absolute; inset: 0; }
 .tile .pre svg, .tile .post svg { width: 100%; height: 100%; }
 
