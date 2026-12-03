@@ -155,7 +155,21 @@ const Contract = (() => {
     }, moveAt + 1300);
   }
 
+  // 一覧用：契約後の「ノニ」だけを描いた静止画
+  function finalSVG() {
+    const parts = Object.entries(FINAL).map(([i, [x, y, s]]) => {
+      const [ch] = LAYOUT[i];
+      const paths = GLYPHS[ch].filter((g) => g.keep).map((g) => `<path d="${g.d}"/>`).join("");
+      return `<g transform="translate(${x} ${y}) scale(${s})">${paths}</g>`;
+    }).join("");
+    return `<svg viewBox="-40 -20 540 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="-40" y="-20" width="540" height="300" fill="#efe6cf"/>
+      <g fill="none" stroke="#b3301e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${parts}</g>
+    </svg>`;
+  }
+
   return {
+    finalSVG,
     mount(container, cb) {
       if (root !== container) { root = container; build(); }
       onReveal = cb || (() => {});

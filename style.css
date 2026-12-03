@@ -57,11 +57,18 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
   padding: 2px 8px; font-size: .8rem; font-family: ui-monospace, monospace;
 }
 .tile .lens { display: none; }
-.tile.solved::after {
-  content: "SOLVED"; position: absolute; right: 0; bottom: 0;
-  background: var(--fg); color: var(--bg); font-weight: 700; font-size: .75rem;
-  padding: 2px 8px; font-family: ui-monospace, monospace;
-}
+.post { display: none; position: absolute; inset: 0; }
+.post svg { width: 100%; height: 100%; display: block; }
+
+/* 使用済み */
+.item { display: grid; gap: 6px; }
+.used-check { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; cursor: pointer; width: fit-content; }
+.used-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--fg); cursor: pointer; }
+.used .tile img, .used .tile .post { filter: grayscale(.85); opacity: .5; }
+.used .tile img { transform: none; }
+.used .tile.has-thumb img { display: none; }
+.used .tile .post { display: block; }
+.used .tile .badge { background: var(--muted); }
 
 /* ---------- モーダル ---------- */
 .modal {

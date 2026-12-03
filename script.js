@@ -9,27 +9,43 @@
   // ジングルのタイミング（秒）。ズームアウトもこれに合わせて動く
   const JINGLE_START = 0.05, JINGLE_ROLL = 1.0, JINGLE_DURS = [0.9, 0.9, 1.1, 1.4];
   const JINGLE_HITS = JINGLE_DURS.reduce((a, d) => [...a, a[a.length - 1] + d], [JINGLE_START + JINGLE_ROLL]);
-  const solved = new Set(JSON.parse(safeGet("noni-solved") || "[]"));
+  // 使用済みの謎（ブラウザに保存）
+  const used = new Set(JSON.parse(safeGet("noni-used") || "[]"));
 
   // ---------- 一覧（ズーム画像）を並べる ----------
   PUZZLES.forEach((p, i) => {
     const li = document.createElement("li");
+    li.className = "item";
+    const post = p.type === "contract" ? `<span class="post">${Contract.finalSVG()}</span>` : "";
     li.innerHTML = `
-      <button class="tile${solved.has(i) ? " solved" : ""}" type="button" aria-label="謎 ${i + 1} を開く">
+      <button class="tile" type="button" aria-label="謎 ${i + 1} を開く">
         <img src="${p.thumb || p.image}" alt="" loading="lazy" draggable="false">
+        ${post}
         <span class="badge">No.${i + 1}</span>
-      </button>`;
+      </button>
+      <label class="used-check"><input type="checkbox" id="used-${i}"> 使用済み</label>`;
     const img = li.querySelector("img");
     if (p.thumb) {
       li.querySelector(".tile").classList.add("has-thumb");
     } else {
       img.style.setProperty("--zoom", p.zoom ?? 3);
       img.style.transformOrigin = p.focus ?? "50% 50%";
-      img.style.objectPosition = p.focus ?? "50% 50%";
     }
     li.querySelector(".tile").addEventListener("click", () => openPuzzle(i));
+    li.querySelector("input").addEventListener("change", (e) => setUsed(i, e.target.checked));
     grid.appendChild(li);
+    setUsed(i, used.has(i));
   });
+
+  // 使用済みにすると、グレーアウトしてズームアウト後の全体を表示する
+  function setUsed(i, on) {
+    on ? used.add(i) : used.delete(i);
+    safeSet("noni-used", JSON.stringify([...used]));
+    const li = grid.children[i];
+    if (!li) return;
+    li.classList.toggle("used", on);
+    li.querySelector("input").checked = on;
+  }
 
   // ---------- 謎を開く ----------
   let current = -1;
@@ -60,7 +76,7 @@
     modal.scrollTop = 0;
     if (isContract) {
       // 契約書は「ノニ」が完成した瞬間にジングルを鳴らす
-      Contract.mount($(".contract"), () => { bgm.stop(); bgm.play(); });
+      Contract.mount($(".contract"), () => { bgm.stop(); bgm.play(); setUsed(i, true); });
     } else {
       bgm.play();
     }
@@ -84,6 +100,9 @@
       img.style.transition = `transform ${end - begin}s cubic-bezier(.45, 0, .25, 1)`;
       img.style.transform = "scale(1)";
     }, begin * 1000));
+    // 全体が見えきったら自動で使用済みにする
+    const idx = current;
+    zoomTimers.push(setTimeout(() => setUsed(idx, true), end * 1000));
   }
   function stopZoomOut() { zoomTimers.forEach(clearTimeout); zoomTimers = []; }
 
@@ -92,9 +111,6 @@
     $(".ans-box").hidden = false;
     $(".ans-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
     chime();
-    solved.add(current);
-    safeSet("noni-solved", JSON.stringify([...solved]));
-    grid.children[current]?.querySelector(".tile").classList.add("solved");
   });
   modal.addEventListener("close", () => { bgm.stop(); stopZoomOut(); Contract.stop(); });
   $(".close").addEventListener("click", () => modal.close());
