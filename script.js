@@ -16,18 +16,19 @@
   PUZZLES.forEach((p, i) => {
     const li = document.createElement("li");
     li.className = "item";
-    const post = p.type === "contract" ? `<span class="post">${Contract.finalSVG()}</span>` : "";
+    const isContract = p.type === "contract";
+    // 契約書の謎は、動画のスタート画面と完成画面をそのまま SVG で描く
+    const visual = isContract
+      ? `<span class="pre">${Contract.svg("start")}</span><span class="post">${Contract.svg("final")}</span>`
+      : `<img src="${p.image}" alt="" loading="lazy" draggable="false">`;
     li.innerHTML = `
       <button class="tile" type="button" aria-label="謎 ${i + 1} を開く">
-        <img src="${p.thumb || p.image}" alt="" loading="lazy" draggable="false">
-        ${post}
+        ${visual}
         <span class="badge">No.${i + 1}</span>
       </button>
       <label class="used-check"><input type="checkbox" id="used-${i}"> 使用済み</label>`;
-    const img = li.querySelector("img");
-    if (p.thumb) {
-      li.querySelector(".tile").classList.add("has-thumb");
-    } else {
+    if (!isContract) {
+      const img = li.querySelector("img");
       img.style.setProperty("--zoom", p.zoom ?? 3);
       img.style.transformOrigin = p.focus ?? "50% 50%";
     }
@@ -74,11 +75,10 @@
     $(".explain").textContent = p.explain ?? "";
     modal.showModal();
     modal.scrollTop = 0;
+    bgm.play();
     if (isContract) {
-      // 契約書は「ノニ」が完成した瞬間にジングルを鳴らす
-      Contract.mount($(".contract"), () => { bgm.stop(); bgm.play(); setUsed(i, true); });
-    } else {
-      bgm.play();
+      // 契約書は動画として自動で進み、「ノニ」が完成したら使用済みにする
+      Contract.play($(".contract"), { hold: ZOOM_HOLD, onReveal: () => setUsed(i, true) });
     }
   }
 
