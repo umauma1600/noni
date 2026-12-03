@@ -57,6 +57,16 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 }
 .tile .lens { display: none; }
 .tile .post { display: none; }
+/* 縦長サムネ（clip 指定の問題）：枠を窓の幅まで細くし、中の画像は元の 16:9 のまま中央に置く */
+.item:not(.used) .tile.narrow {
+  justify-self: center;
+  width: calc(100% * var(--keep));
+  aspect-ratio: calc(16 * var(--keep)) / 9;
+}
+.item:not(.used) .tile.narrow .clipbox {
+  left: 50%; right: auto; width: calc(100% / var(--keep));
+  transform: translateX(-50%);
+}
 
 /* 使用済み */
 .item { display: grid; gap: 6px; }

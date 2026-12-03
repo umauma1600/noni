@@ -31,7 +31,12 @@
       const img = li.querySelector("img");
       img.style.setProperty("--zoom", p.zoom ?? 3);
       img.style.transformOrigin = p.focus ?? "50% 50%";
-      if (p.clip) li.querySelector(".clipbox").style.clipPath = clipInset(p.clip);
+      // clip 指定の問題は、サムネの枠そのものを縦長にして左右の白い余白をなくす
+      if (p.clip) {
+        const tile = li.querySelector(".tile");
+        tile.classList.add("narrow");
+        tile.style.setProperty("--keep", 1 - (2 * p.clip) / 100);
+      }
     }
     li.querySelector(".tile").addEventListener("click", () => openPuzzle(i));
     li.querySelector("input").addEventListener("change", (e) => setUsed(i, e.target.checked));
