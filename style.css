@@ -95,7 +95,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 .c-small { font-size: 13px; letter-spacing: .3em; fill: #6b5a40 !important; }
 .c-verdict { font-size: 26px; font-weight: 800; text-anchor: middle; }
 .c-noni { font-size: 40px; fill: #b3301e !important; }
-.c-btn-label { font-family: "Noto Sans JP", sans-serif !important; font-size: 18px; font-weight: 700; text-anchor: middle; fill: #111; }
+.c-btn-label { font-family: "Noto Sans JP", sans-serif !important; font-size: 40px; font-weight: 900; letter-spacing: .08em; text-anchor: middle; fill: #fff !important; }
 .c-stroke {
   fill: none; stroke: #2a1d12; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
   transform-box: fill-box; transform-origin: center;

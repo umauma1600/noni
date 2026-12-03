@@ -52,7 +52,7 @@ const Contract = (() => {
   const NAME = { x: 420, y: 262, s: 440 / 460 };     // 氏名欄（460×260）を置く位置と縮尺
   const START = { x: 404, y: 252, w: 472 };          // スタート時に映す範囲（16:9）
   const ZOOM = W / START.w;
-  const BUTTON = { x: 565, y: 656, w: 150, h: 46 };  // 「契約する」ボタン
+  const BUTTON = { x: 950, y: 500, w: 270, h: 96 };  // 「契約する」ボタン（契約書の右側に大きく）
 
   // ---- 進行のタイミング（秒）----
   const T = {
@@ -105,9 +105,11 @@ const Contract = (() => {
     <g transform="translate(${NAME.x} ${NAME.y}) scale(${NAME.s})" filter="url(#${id}-ink)">${chars}</g>
     <text x="640" y="580" class="c-verdict"${final ? "" : ' opacity="0"'}>今日からお前は <tspan class="c-noni">ノニ</tspan> だ。</text>
     <text x="420" y="616" class="c-small">上記のとおり契約する</text>
+    <rect class="c-btn-glow" x="${BUTTON.x - 10}" y="${BUTTON.y - 10}" width="${BUTTON.w + 20}" height="${BUTTON.h + 20}" rx="18" fill="none" stroke="#ffd34d" stroke-width="6" opacity="0"/>
     <g class="c-btn">
-      <rect x="${BUTTON.x}" y="${BUTTON.y}" width="${BUTTON.w}" height="${BUTTON.h}" fill="#ffffff" stroke="#111" stroke-width="2"/>
-      <text x="640" y="${BUTTON.y + 30}" class="c-btn-label">契約する</text>
+      <rect x="${BUTTON.x + 4}" y="${BUTTON.y + 8}" width="${BUTTON.w}" height="${BUTTON.h}" rx="12" fill="#00000055"/>
+      <rect class="c-btn-face" x="${BUTTON.x}" y="${BUTTON.y}" width="${BUTTON.w}" height="${BUTTON.h}" rx="12" fill="#c0392b" stroke="#fff" stroke-width="4"/>
+      <text x="${BUTTON.x + BUTTON.w / 2}" y="${BUTTON.y + BUTTON.h / 2 + 14}" class="c-btn-label">契約する</text>
     </g>
     <g class="c-ripple" opacity="0">
       <circle cx="0" cy="0" r="40" fill="none" stroke="#ffd34d" stroke-width="8"/>
@@ -161,15 +163,23 @@ const Contract = (() => {
 
     // 3. クリック（カーソルを押し込み、ボタンを沈ませ、黄色い波紋を広げる）
     const cx = BUTTON.x + BUTTON.w * 0.62, cy = BUTTON.y + BUTTON.h * 0.55;
+    // カーソルが来る間、ボタンのまわりを光らせて「ここを押す」と分かるようにする
+    later(() => {
+      const glow = q(".c-btn-glow");
+      glow.setAttribute("opacity", "1");
+      glow.animate([{ opacity: 0.15 }, { opacity: 1 }, { opacity: 0.15 }],
+        { duration: 900, iterations: Math.round((T.click - T.zoomEnd) / 0.9), easing: "ease-in-out", fill: "forwards" });
+    }, T.zoomEnd);
     later(() => {
       q(".c-cursor-body").animate(
         [{ transform: "scale(1)" }, { transform: "scale(.7)", offset: 0.35 }, { transform: "scale(1.08)", offset: 0.7 }, { transform: "scale(1)" }],
         { duration: 500, easing: "ease-out" });
-      const btn = q(".c-btn"), rect = q(".c-btn rect"), label = q(".c-btn-label");
+      const btn = q(".c-btn"), rect = q(".c-btn-face");
       btn.animate([{ transform: "scale(1)" }, { transform: "scale(.9)", offset: 0.3 }, { transform: "scale(1)" }],
         { duration: 500, easing: "ease-out" });
-      rect.setAttribute("fill", "#b3301e"); rect.setAttribute("stroke", "#b3301e"); label.style.fill = "#fff";
-      setTimeout(() => { rect.setAttribute("fill", "#fff"); rect.setAttribute("stroke", "#111"); label.style.fill = ""; }, 600);
+      rect.setAttribute("fill", "#7f1d14");
+      setTimeout(() => rect.setAttribute("fill", "#c0392b"), 600);
+      q(".c-btn-glow").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: "forwards" });
       const ripple = q(".c-ripple");
       ripple.setAttribute("opacity", "1");
       ripple.querySelectorAll("circle").forEach((c, k) => {
