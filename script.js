@@ -3,7 +3,7 @@
   const modal = document.getElementById("modal");
   const $ = (sel) => modal.querySelector(sel);
   // audio/bgm.mp3 で最後の大きな和音が鳴る時刻（秒）。ズームアウトはここで全体が見えきる
-  const BGM_CLIMAX = 4.1;
+  const BGM_CLIMAX = 16.2;
   // ジングルのタイミング（秒）。ズームアウトもこれに合わせて動く
   const JINGLE_START = 0.05, JINGLE_ROLL = 1.0, JINGLE_DURS = [0.9, 0.9, 1.1, 1.4];
   const JINGLE_HITS = JINGLE_DURS.reduce((a, d) => [...a, a[a.length - 1] + d], [JINGLE_START + JINGLE_ROLL]);
