@@ -2,6 +2,8 @@
   const grid = document.getElementById("grid");
   const modal = document.getElementById("modal");
   const $ = (sel) => modal.querySelector(sel);
+  // audio/bgm.mp3 で最後の大きな和音が鳴る時刻（秒）。ズームアウトはここで全体が見えきる
+  const BGM_CLIMAX = 4.1;
   // ジングルのタイミング（秒）。ズームアウトもこれに合わせて動く
   const JINGLE_START = 0.05, JINGLE_ROLL = 1.0, JINGLE_DURS = [0.9, 0.9, 1.1, 1.4];
   const JINGLE_HITS = JINGLE_DURS.reduce((a, d) => [...a, a[a.length - 1] + d], [JINGLE_START + JINGLE_ROLL]);
@@ -72,7 +74,8 @@
     void img.offsetWidth;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || zoom <= 1) { img.style.transform = "scale(1)"; return; }
-    const end = JINGLE_HITS[JINGLE_HITS.length - 1]; // 最後の和音の時刻
+    // 最後の大きな和音の時刻（mp3 のときはその山場、合成ジングルのときは最後の和音）
+    const end = fileOk ? BGM_CLIMAX : JINGLE_HITS[JINGLE_HITS.length - 1];
     const begin = 0.3; // 開いてから少し間を置いて動き出す
     zoomTimers.push(setTimeout(() => {
       img.style.transition = `transform ${end - begin}s cubic-bezier(.45, 0, .25, 1)`;
@@ -95,12 +98,12 @@
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
   // ---------- BGM ----------
-  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio で「キエフの大門」終結部風のジングルを1回鳴らす。
+  // 謎を開いている間だけ再生。audio/bgm.mp3 があればそれを再生。無ければ Web Audio で「キエフの大門」終結部風のジングルを1回鳴らす（どちらもループしない）。
   const bgmFile = document.getElementById("bgmFile");
-  let fileOk = false;
-  bgmFile.addEventListener("canplaythrough", () => { fileOk = true; }, { once: true });
+  // ファイルが読めなかったときだけ合成ジングルに切り替える
+  let fileOk = !!bgmFile.getAttribute("src");
   bgmFile.addEventListener("error", () => { fileOk = false; }, { once: true });
-  bgmFile.volume = 0.5;
+  bgmFile.volume = 0.8;
 
   let ctx, master, playing = false;
 
@@ -108,8 +111,10 @@
     play() {
       if (playing) return;
       playing = true;
-      if (fileOk) bgmFile.play().catch(() => {});
-      else startSynth();
+      if (fileOk) {
+        bgmFile.currentTime = 0;
+        bgmFile.play().catch(() => { fileOk = false; if (playing) startSynth(); });
+      } else startSynth();
     },
     stop() {
       playing = false;
