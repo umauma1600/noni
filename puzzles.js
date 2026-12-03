@@ -76,4 +76,14 @@ const PUZZLES = [
     answer: "",
     explain: "",
   },
+  {
+    image: "images/q7.png",
+    zoom: 3.121,
+    focus: "48.75% 13.54%",
+    title: "",
+    question: "",
+    hint: "",
+    answer: "",
+    explain: "",
+  },
 ];
