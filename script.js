@@ -3,7 +3,7 @@
   const modal = document.getElementById("modal");
   const $ = (sel) => modal.querySelector(sel);
   // audio/bgm.mp3 で最後の大きな和音が鳴る時刻（秒）。ズームアウトはここで全体が見えきる
-  const BGM_CLIMAX = 16.2;
+  const BGM_CLIMAX = 20;
   // 開いてからズームアウトを始めるまで、静止画のまま焦らす時間（秒）
   const ZOOM_HOLD = 5;
   // ジングルのタイミング（秒）。ズームアウトもこれに合わせて動く
