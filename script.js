@@ -10,7 +10,15 @@
   const JINGLE_START = 0.05, JINGLE_ROLL = 1.0, JINGLE_DURS = [0.9, 0.9, 1.1, 1.4];
   const JINGLE_HITS = JINGLE_DURS.reduce((a, d) => [...a, a[a.length - 1] + d], [JINGLE_START + JINGLE_ROLL]);
   // 使用済みの謎（ブラウザに保存）
-  const used = new Set(JSON.parse(safeGet("noni-used") || "[]"));
+  // 謎ごとの目印（画像のパス、契約書は "contract"）で覚えるので、並べ替えても記録はずれない
+  const keyOf = (p) => (p.type === "contract" ? "contract" : p.image);
+  const used = new Set(JSON.parse(safeGet("noni-used-v2") || "null") ?? migrateUsed());
+  // 以前は並び順の番号で覚えていたので、そのときの並びで目印に置き換える
+  function migrateUsed() {
+    const OLD = ["images/q1.png", "contract", "images/q3.png", "images/q4.png", "images/q5.png",
+      "images/q6.png", "images/q7.png", "images/q8.png", "images/q9.png"];
+    return JSON.parse(safeGet("noni-used") || "[]").map((i) => OLD[i]).filter(Boolean);
+  }
 
   // ---------- 一覧（ズーム画像）を並べる ----------
   // URL の末尾が #botsu のときは没問（botsu: true の謎）だけを並べる
@@ -64,8 +72,8 @@
     li.querySelector(".tile").addEventListener("click", () => openPuzzle(i));
     li.querySelector("input").addEventListener("change", (e) => setUsed(i, e.target.checked));
     items.set(i, li);
-    li.classList.toggle("used", used.has(i));
-    li.querySelector("input").checked = used.has(i);
+    li.classList.toggle("used", used.has(keyOf(p)));
+    li.querySelector("input").checked = used.has(keyOf(p));
     return li;
   }
   render();
@@ -73,8 +81,9 @@
 
   // 使用済みにすると、グレーアウトしてズームアウト後の全体を表示する
   function setUsed(i, on) {
-    on ? used.add(i) : used.delete(i);
-    safeSet("noni-used", JSON.stringify([...used]));
+    const k = keyOf(PUZZLES[i]);
+    on ? used.add(k) : used.delete(k);
+    safeSet("noni-used-v2", JSON.stringify([...used]));
     const li = items.get(i);
     if (!li) return;
     li.classList.toggle("used", on);
