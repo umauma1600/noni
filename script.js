@@ -13,7 +13,30 @@
   const used = new Set(JSON.parse(safeGet("noni-used") || "[]"));
 
   // ---------- 一覧（ズーム画像）を並べる ----------
-  PUZZLES.forEach((p, i) => {
+  // URL の末尾が #botsu のときは没問（botsu: true の謎）だけを並べる
+  // 使用済みの記録は PUZZLES 全体の並び順（i）で持つので、本編と没問を行き来してもずれない
+  const lead = document.querySelector(".lead");
+  const footLink = document.querySelector(".foot-link");
+  const items = new Map(); // PUZZLES の番号 → 一覧の li
+  const numbers = new Map(); // PUZZLES の番号 → 表示上の番号（No.◯）
+  function render() {
+    const botsu = location.hash === "#botsu";
+    document.body.classList.toggle("botsu", botsu);
+    lead.textContent = botsu ? "没問です。画像をクリックすると謎が出ます。" : "画像をクリックすると謎が出ます。";
+    footLink.textContent = botsu ? "← 本編に戻る" : "没問";
+    footLink.href = botsu ? "#" : "#botsu";
+    grid.innerHTML = "";
+    items.clear();
+    numbers.clear();
+    let n = 0;
+    PUZZLES.forEach((p, i) => {
+      if (!!p.botsu !== botsu) return;
+      n += 1;
+      numbers.set(i, n);
+      grid.appendChild(buildItem(p, i, n));
+    });
+  }
+  function buildItem(p, i, n) {
     const li = document.createElement("li");
     li.className = "item";
     const isContract = p.type === "contract";
@@ -22,8 +45,8 @@
       ? `<span class="pre">${Contract.svg("start")}</span><span class="post">${Contract.svg("final")}</span>`
       : `<span class="clipbox"><img src="${p.image}" alt="" loading="lazy" draggable="false"></span>`;
     li.innerHTML = `
-      <span class="badge">No.${i + 1}</span>
-      <button class="tile" type="button" aria-label="謎 ${i + 1} を開く">
+      <span class="badge">No.${n}</span>
+      <button class="tile" type="button" aria-label="謎 ${n} を開く">
         ${visual}
       </button>
       <label class="used-check"><input type="checkbox" id="used-${i}"> 使用済み</label>`;
@@ -40,15 +63,19 @@
     }
     li.querySelector(".tile").addEventListener("click", () => openPuzzle(i));
     li.querySelector("input").addEventListener("change", (e) => setUsed(i, e.target.checked));
-    grid.appendChild(li);
-    setUsed(i, used.has(i));
-  });
+    items.set(i, li);
+    li.classList.toggle("used", used.has(i));
+    li.querySelector("input").checked = used.has(i);
+    return li;
+  }
+  render();
+  window.addEventListener("hashchange", () => { if (modal.open) modal.close(); render(); window.scrollTo(0, 0); });
 
   // 使用済みにすると、グレーアウトしてズームアウト後の全体を表示する
   function setUsed(i, on) {
     on ? used.add(i) : used.delete(i);
     safeSet("noni-used", JSON.stringify([...used]));
-    const li = grid.children[i];
+    const li = items.get(i);
     if (!li) return;
     li.classList.toggle("used", on);
     li.querySelector("input").checked = on;
@@ -59,7 +86,7 @@
   function openPuzzle(i) {
     const p = PUZZLES[i];
     current = i;
-    $(".modal-no").textContent = `No.${i + 1}`;
+    $(".modal-no").textContent = `${p.botsu ? "没問 " : ""}No.${numbers.get(i) ?? i + 1}`;
     $(".modal-title").textContent = p.title ?? "";
     const isContract = p.type === "contract";
     $(".modal-img").hidden = isContract;

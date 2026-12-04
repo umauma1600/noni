@@ -155,3 +155,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* フッターの没問リンク */
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.foot-link { color: var(--muted); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.foot-link:hover { color: var(--fg); }

@@ -12,6 +12,7 @@
 //  hint     : ヒント（省略可。空ならボタン非表示）
 //  answer   : 答え（省略可。空ならボタン非表示）
 //  explain  : 解説（省略可）
+//  botsu    : true にすると本編から外れ、フッターの「没問」ページに並ぶ（省略可）
 //  type     : "contract" にすると、画像の代わりに契約書の動画（contract.js）を出す（image / zoom / focus は不要）
 // ================================================================
 const PUZZLES = [
@@ -54,6 +55,7 @@ const PUZZLES = [
     explain: "",
   },
   {
+    botsu: true, // 没問（フッターの「没問」リンク先に出る）
     image: "images/q5.png",
     zoom: 2.531,
     focus: "-19.76% 33.46%",
