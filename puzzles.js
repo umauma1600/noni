@@ -45,6 +45,7 @@ const PUZZLES = [
     explain: "",
   },
   {
+    botsu: true, // 没問（フッターの「没問」リンク先に出る）
     image: "images/q4.png",
     zoom: 3.871,
     focus: "80.478% 67.790%",
@@ -77,8 +78,8 @@ const PUZZLES = [
   },
   {
     image: "images/q7.png",
-    zoom: 3.327,
-    focus: "50.04% -2.27%",
+    zoom: 3.341,
+    focus: "50.04% -3.92%",
     title: "",
     question: "",
     hint: "",
