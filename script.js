@@ -22,7 +22,6 @@
 
   // ---------- 一覧（ズーム画像）を並べる ----------
   // URL の末尾が #botsu のときは没問（botsu: true の謎）だけを並べる
-  // 使用済みの記録は PUZZLES 全体の並び順（i）で持つので、本編と没問を行き来してもずれない
   const lead = document.querySelector(".lead");
   const footLink = document.querySelector(".foot-link");
   const items = new Map(); // PUZZLES の番号 → 一覧の li
