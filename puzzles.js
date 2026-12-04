@@ -86,7 +86,7 @@ const PUZZLES = [
   {
     image: "images/q8.png",
     zoom: 1.342,
-    focus: "-89.07% 12.66%",
+    focus: "-89.07% 2.53%",
     title: "",
     question: "",
     hint: "",
